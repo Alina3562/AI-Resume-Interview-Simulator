@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="InterviewAI — The most advanced AI-powered resume interview simulator. Upload your resume and ace your next job interview with personalized AI questions and detailed performance feedback.">
+  <title>InterviewAI — AI-Powered Interview Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ===== SPLASH SCREEN ===== -->
+<div id="splash-screen">
+  <div class="splash-logo">
+    <div class="splash-icon"><i class="fa-solid fa-robot"></i></div>
+    <span>InterviewAI</span>
+  </div>
+  <p class="splash-tagline">AI-Powered Interview Simulator</p>
+  <div class="splash-progress">
+    <div class="splash-progress-bar"></div>
+  </div>
+</div>
+
+<!-- ===== PARTICLES & BACKGROUND ===== -->
+<canvas id="particles-canvas"></canvas>
+<div class="bg-mesh"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+  <a href="/" class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-robot"></i></div>
+    <span>InterviewAI</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/" class="active">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#workflow">How It Works</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="/upload" class="nav-cta">Start Interview</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+      <i class="fa-solid fa-sun"></i>
+    </button>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-tag">
+      <i class="fa-solid fa-sparkles"></i>
+      AI-Powered Interview Platform
+    </span>
+    <h1>
+      Ace Your Next Interview
+      <span class="gradient-text">With Artificial Intelligence</span>
+    </h1>
+    <p>Upload your resume and let AI analyze your skills, generate personalized interview questions, evaluate every answer, and provide detailed performance reports to fast-track your career.</p>
+    <div class="hero-buttons">
+      <a href="/upload" class="btn-primary" id="heroStartBtn">
+        <i class="fa-solid fa-rocket"></i> Start Interview Now
+      </a>
+      <a href="#features" class="btn-secondary">
+        <i class="fa-solid fa-play-circle"></i> See How It Works
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <h3>10+</h3>
+        <p>AI Questions</p>
+      </div>
+      <div class="hero-stat">
+        <h3>AI</h3>
+        <p>Evaluation</p>
+      </div>
+      <div class="hero-stat">
+        <h3>100%</h3>
+        <p>Resume Based</p>
+      </div>
+      <div class="hero-stat">
+        <h3>FREE</h3>
+        <p>Always</p>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="hero-card featured tilt-card">
+        <div class="card-icon"><i class="fa-solid fa-brain"></i></div>
+        <div>
+          <h4>AI Interview Engine</h4>
+          <p>Powered by Groq LLM — questions tailored to your exact resume</p>
+        </div>
+      </div>
+      <div class="hero-card tilt-card">
+        <div class="mini-score-ring">
+          <svg viewBox="0 0 64 64" width="64" height="64">
+            <circle class="ring-bg" cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="6"/>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="url(#heroGrad)" stroke-width="6"
+                    stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="20"
+                    style="transform:rotate(-90deg);transform-origin:center"/>
+          </svg>
+          <defs>
+            <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+          <div class="ring-text">88%</div>
+        </div>
+        <h4>Score</h4>
+        <p>Performance</p>
+      </div>
+      <div class="hero-card tilt-card">
+        <div class="card-icon" style="background:linear-gradient(135deg,#10b981,#059669)">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <h4>Analytics</h4>
+        <p>Deep feedback</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-card reveal">
+      <i class="fa-solid fa-users"></i>
+      <div class="stat-number" data-target="5000" data-suffix="+">0+</div>
+      <div class="stat-label">Interviews Completed</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-1">
+      <i class="fa-solid fa-star"></i>
+      <div class="stat-number" data-target="98" data-suffix="%">0%</div>
+      <div class="stat-label">Satisfaction Rate</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-2">
+      <i class="fa-solid fa-bolt"></i>
+      <div class="stat-number" data-target="10" data-suffix="s">0s</div>
+      <div class="stat-label">Avg. Question Gen Time</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-3">
+      <i class="fa-solid fa-briefcase"></i>
+      <div class="stat-number" data-target="200" data-suffix="+">0+</div>
+      <div class="stat-label">Skill Categories</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="features-section" id="features">
+  <div class="section-title">
+    <div class="section-label"><i class="fa-solid fa-wand-magic-sparkles"></i> FEATURES</div>
+    <h2>Everything You Need to <span class="gradient-text">Ace Your Interview</span></h2>
+    <p>Our AI-powered platform covers every aspect of interview preparation — from resume analysis to detailed performance feedback.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal tilt-card">
+      <div class="feature-card-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
+      <h3>Resume Upload & Parsing</h3>
+      <p>Drag & drop your PDF resume. AI extracts skills, experience, projects and education in seconds.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1 tilt-card">
+      <div class="feature-card-icon blue"><i class="fa-solid fa-brain"></i></div>
+      <h3>AI Question Generation</h3>
+      <p>Generate 10 personalized interview questions powered by Groq AI, tailored to your exact background.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2 tilt-card">
+      <div class="feature-card-icon green"><i class="fa-solid fa-microphone"></i></div>
+      <div class="feature-badge">HOT</div>
+      <h3>Voice-to-Text Answers</h3>
+      <p>Speak your answers naturally using built-in Web Speech API. Just click the mic and talk!</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-3 tilt-card">
+      <div class="feature-card-icon yellow"><i class="fa-solid fa-clock"></i></div>
+      <h3>Real-Time Timer</h3>
+      <p>Simulate real interview pressure with a countdown timer. Get warned at 5 minutes and 1 minute.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-4 tilt-card">
+      <div class="feature-card-icon pink"><i class="fa-solid fa-chart-column"></i></div>
+      <h3>Performance Analytics</h3>
+      <p>AI scores your answers, identifies strengths and weaknesses, and gives actionable recommendations.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-5 tilt-card">
+      <div class="feature-card-icon cyan"><i class="fa-solid fa-file-pdf"></i></div>
+      <h3>PDF Report Download</h3>
+      <p>Export a comprehensive interview report as a professional PDF document to review offline.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WORKFLOW ===== -->
+<section class="workflow-section" id="workflow">
+  <div class="section-title">
+    <div class="section-label"><i class="fa-solid fa-diagram-project"></i> WORKFLOW</div>
+    <h2>How It <span class="gradient-text">Works</span></h2>
+    <p>Four simple steps from resume upload to getting your AI-powered performance report.</p>
+  </div>
+  <div class="workflow-steps">
+    <div class="workflow-step reveal">
+      <div class="step-number">1</div>
+      <h3>Upload Resume</h3>
+      <p>Drag & drop your latest PDF resume onto our secure upload page.</p>
+    </div>
+    <div class="workflow-step reveal reveal-delay-1">
+      <div class="step-number">2</div>
+      <h3>AI Analysis</h3>
+      <p>AI parses your resume, extracts skills, experience, and project highlights.</p>
+    </div>
+    <div class="workflow-step reveal reveal-delay-2">
+      <div class="step-number">3</div>
+      <h3>Interview Session</h3>
+      <p>Answer 10 personalized questions within 20 minutes, using text or voice.</p>
+    </div>
+    <div class="workflow-step reveal reveal-delay-3">
+      <div class="step-number">4</div>
+      <h3>Get Your Report</h3>
+      <p>Receive detailed AI feedback, score, strengths, weaknesses and a PDF report.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHY US ===== -->
+<section class="why-section">
+  <div class="why-left reveal">
+    <div class="why-label"><i class="fa-solid fa-trophy"></i> WHY CHOOSE US</div>
+    <h2>Professional AI Interview Preparation</h2>
+    <p>Designed for students, graduates and professionals who want realistic interview practice using cutting-edge AI — completely free.</p>
+    <div class="why-checklist">
+      <div class="why-check-item">
+        <div class="why-check-icon"><i class="fa-solid fa-check"></i></div>
+        Personalized Questions Based on Your Resume
+      </div>
+      <div class="why-check-item">
+        <div class="why-check-icon"><i class="fa-solid fa-check"></i></div>
+        Voice Input & Real Interview Simulation
+      </div>
+      <div class="why-check-item">
+        <div class="why-check-icon"><i class="fa-solid fa-check"></i></div>
+        Detailed Performance Dashboard & Analytics
+      </div>
+      <div class="why-check-item">
+        <div class="why-check-icon"><i class="fa-solid fa-check"></i></div>
+        Downloadable PDF Report for Offline Review
+      </div>
+      <div class="why-check-item">
+        <div class="why-check-icon"><i class="fa-solid fa-check"></i></div>
+        Dark Mode, Responsive Design, 100% Free
+      </div>
+    </div>
+  </div>
+  <div class="why-right">
+    <div class="why-card reveal tilt-card">
+      <i class="fa-solid fa-user-graduate"></i>
+      <h4>Student Friendly</h4>
+    </div>
+    <div class="why-card reveal reveal-delay-1 tilt-card">
+      <i class="fa-solid fa-user-tie"></i>
+      <h4>HR Inspired</h4>
+    </div>
+    <div class="why-card reveal reveal-delay-2 tilt-card">
+      <i class="fa-solid fa-microchip"></i>
+      <h4>AI Powered</h4>
+    </div>
+    <div class="why-card reveal reveal-delay-3 tilt-card">
+      <i class="fa-solid fa-award"></i>
+      <h4>Pro Reports</h4>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<!-- <section class="testimonials-section">
+  <div class="section-title">
+    <div class="section-label"><i class="fa-solid fa-quote-left"></i> TESTIMONIALS</div>
+    <h2>What Our <span class="gradient-text">Users Say</span></h2>
+    <p>Thousands of candidates have boosted their confidence and landed their dream jobs with InterviewAI.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal tilt-card">
+      <div class="testimonial-quote"><i class="fa-solid fa-quote-left"></i></div>
+      <div class="testimonial-stars">
+        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+      </div>
+      <p>The AI-generated questions were identical to my real technical interview. The voice input feature was a game changer — I could practice naturally!</p>
+      <div class="testimonial-user">
+        <img src="https://i.pravatar.cc/100?img=12" alt="Sarah Khan">
+        <div>
+          <h5>Sarah Khan</h5>
+          <span>Software Engineer @ Google</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-1 tilt-card">
+      <div class="testimonial-quote"><i class="fa-solid fa-quote-left"></i></div>
+      <div class="testimonial-stars">
+        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+      </div>
+      <p>The performance dashboard is incredible. It pinpointed exactly what I needed to improve, and I got hired at my dream company after just 3 sessions!</p>
+      <div class="testimonial-user">
+        <img src="https://i.pravatar.cc/100?img=15" alt="Ali Ahmed">
+        <div>
+          <h5>Ali Ahmed</h5>
+          <span>AI Developer @ Microsoft</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2 tilt-card">
+      <div class="testimonial-quote"><i class="fa-solid fa-quote-left"></i></div>
+      <div class="testimonial-stars">
+        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-alt"></i>
+      </div>
+      <p>This platform feels like a real interview. The dark mode design is beautiful, the timer adds real pressure. Perfect for fresh graduates!</p>
+      <div class="testimonial-user">
+        <img src="https://i.pravatar.cc/100?img=22" alt="Ayesha Noor">
+        <div>
+          <h5>Ayesha Noor</h5>
+          <span>Frontend Developer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+-->
+<!-- ===== FAQ ===== -->
+<section class="faq-section" id="faq">
+  <div class="section-title">
+    <div class="section-label"><i class="fa-solid fa-circle-question"></i> FAQ</div>
+    <h2>Frequently Asked <span class="gradient-text">Questions</span></h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item active">
+      <div class="faq-question">
+        <span>Do I need a PDF resume?</span>
+        <div class="faq-icon"><i class="fa-solid fa-plus"></i></div>
+      </div>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">Yes, the system currently supports PDF resumes. Make sure your resume is well-structured with clear sections for skills, experience, and education for the best AI analysis.</div>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>How many questions are generated?</span>
+        <div class="faq-icon"><i class="fa-solid fa-plus"></i></div>
+      </div>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">AI generates 10 personalized interview questions based on your specific resume content — your skills, experience, projects and the roles you've held. Each session is unique.</div>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Can I use voice input to answer questions?</span>
+        <div class="faq-icon"><i class="fa-solid fa-plus"></i></div>
+      </div>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">Yes! We use the Web Speech API for real-time voice-to-text. Simply click the microphone button on the interview page and speak naturally. Works best in Chrome and Edge browsers.</div>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Will I receive detailed feedback?</span>
+        <div class="faq-icon"><i class="fa-solid fa-plus"></i></div>
+      </div>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">Absolutely. AI evaluates every answer and generates a comprehensive performance report including an overall score, strengths, weaknesses, recommendations, and a downloadable PDF summary.</div>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">
+        <span>Is this service free to use?</span>
+        <div class="faq-icon"><i class="fa-solid fa-plus"></i></div>
+      </div>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">Yes, InterviewAI is completely free. There are no hidden fees, no subscriptions, and no account required. Just upload your resume and start practicing immediately.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section">
+  <div class="cta-card">
+    <h2>Ready to Ace Your Interview?</h2>
+    <p>Upload your resume and let AI prepare you for your dream job — in under 30 minutes.</p>
+    <a href="/upload" class="btn-white">
+      <i class="fa-solid fa-rocket"></i> Start Free Interview
+    </a>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-robot"></i></div>
+        <span>InterviewAI</span>
+      </a>
+      <p>The most advanced AI-powered resume interview simulator. Practice smarter, land your dream job faster.</p>
+    
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="/">Home</a>
+      <a href="/upload">Upload Resume</a>
+      <a href="/history">Interview History</a>
+      <a href="#features">Features</a>
+    </div>
+    <div class="footer-col">
+      <h4>Features</h4>
+      <a href="#">Resume Parsing</a>
+      <a href="#">AI Questions</a>
+      <a href="#">Voice Input</a>
+      <a href="#">PDF Reports</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="#">support@interviewai.com</a>
+      <a href="#">Pakistan</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 InterviewAI. All Rights Reserved.</span>
+    <span>Built by Alina <i class="fa-solid fa-heart" style="color:#ec4899;margin:0 4px;"></i></span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

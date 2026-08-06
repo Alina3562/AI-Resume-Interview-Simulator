@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview History — InterviewAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .history-page { min-height:100vh; padding:calc(var(--navbar-height) + 48px) 60px 60px; max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+    .history-header { margin-bottom:40px; }
+    .history-header h1 { font-size:clamp(26px,3.5vw,40px); font-weight:900; letter-spacing:-1.5px; margin-bottom:8px; }
+    .history-header p { color:var(--text-secondary); font-size:15px; }
+    .history-table-wrap { background:var(--bg-card); border:1px solid var(--border-glass); border-radius:var(--radius-md); overflow:hidden; backdrop-filter:blur(20px); }
+    .history-table { width:100%; border-collapse:collapse; }
+    .history-table th { padding:14px 20px; text-align:left; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); border-bottom:1px solid var(--border-glass); }
+    .history-table td { padding:16px 20px; font-size:14px; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .history-table tr:last-child td { border-bottom:none; }
+    .history-table tbody tr { transition:var(--transition); }
+    .history-table tbody tr:hover { background:rgba(255,255,255,0.03); }
+    .score-pill { padding:4px 12px; border-radius:99px; font-size:12px; font-weight:700; }
+    .score-pill.high { background:rgba(16,185,129,0.15); color:var(--accent-green); }
+    .score-pill.mid  { background:rgba(59,130,246,0.15);  color:var(--accent-blue); }
+    .score-pill.low  { background:rgba(245,158,11,0.15);  color:var(--accent-yellow); }
+    .action-btns { display:flex; gap:8px; }
+    .btn-view { padding:6px 14px; border-radius:6px; background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); color:var(--accent-purple); font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; transition:var(--transition); }
+    .btn-view:hover { background:rgba(139,92,246,0.25); }
+    .btn-del { padding:6px 14px; border-radius:6px; background:rgba(236,72,153,0.12); border:1px solid rgba(236,72,153,0.25); color:var(--accent-pink); font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; transition:var(--transition); }
+    .btn-del:hover { background:rgba(236,72,153,0.2); }
+    .empty-state { padding:80px 40px; text-align:center; }
+    .empty-state i { font-size:48px; color:var(--text-muted); margin-bottom:16px; display:block; }
+    .empty-state h3 { font-size:20px; font-weight:700; margin-bottom:8px; }
+    .empty-state p { color:var(--text-muted); font-size:14px; margin-bottom:24px; }
+  </style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+<div class="bg-mesh"></div>
+<div id="toast-container"></div>
+
+<nav class="navbar">
+  <a href="/" class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-robot"></i></div>
+    <span>InterviewAI</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/upload">New Interview</a></li>
+    <li><a href="/history" class="active">History</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-sun"></i></button>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="history-page">
+  <div class="history-header">
+    <div class="hero-tag" style="margin-bottom:16px;">
+      <i class="fa-solid fa-clock-rotate-left"></i> Interview History
+    </div>
+    <h1>Your Past <span class="gradient-text">Interviews</span></h1>
+    <p>Review all your previous interview sessions, scores and AI feedback.</p>
+  </div>
+
+  {% if interviews %}
+  <div class="history-table-wrap">
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Candidate</th>
+          <th>Email</th>
+          <th>Skills</th>
+          <th>Score</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in interviews %}
+        <tr>
+          <td style="color:var(--text-muted)">{{ i.id }}</td>
+          <td style="font-weight:600">{{ i.candidate_name or '—' }}</td>
+          <td style="color:var(--text-secondary)">{{ i.email or '—' }}</td>
+          <td style="color:var(--text-muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ i.skills }}">{{ i.skills[:40] + '...' if i.skills and i.skills|length > 40 else i.skills or '—' }}</td>
+          <td>
+            <span class="score-pill {% if i.score >= 70 %}high{% elif i.score >= 50 %}mid{% else %}low{% endif %}">
+              {{ i.score }}/100
+            </span>
+          </td>
+          <td style="color:var(--text-muted)">{{ i.interview_date or '—' }}</td>
+          <td>
+            <div class="action-btns">
+              <a href="/history/{{ i.id }}" class="btn-view"><i class="fa-solid fa-eye"></i> View</a>
+              <a href="/delete/{{ i.id }}" class="btn-del" onclick="return confirm('Delete this interview?')"><i class="fa-solid fa-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="history-table-wrap">
+    <div class="empty-state">
+      <i class="fa-solid fa-inbox"></i>
+      <h3>No Interviews Yet</h3>
+      <p>You haven't completed any interviews yet. Upload your resume to get started!</p>
+      <a href="/upload" class="btn-primary"><i class="fa-solid fa-rocket"></i> Start Your First Interview</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="margin-top:24px;display:flex;gap:14px;">
+    <a href="/upload" class="btn-primary"><i class="fa-solid fa-plus"></i> New Interview</a>
+    <a href="/" class="btn-secondary"><i class="fa-solid fa-home"></i> Home</a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom">
+    <span>© 2026 InterviewAI | AI Resume-Based Interview Simulator</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

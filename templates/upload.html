@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Upload your resume to InterviewAI — AI will analyze it and generate personalized interview questions just for you.">
+  <title>Upload Resume — InterviewAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+<div class="bg-mesh"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div id="toast-container"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <a href="/" class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-robot"></i></div>
+    <span>InterviewAI</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/">Home</a></li>
+    <li><a href="/upload" class="active">Upload</a></li>
+    <li><a href="/history">History</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-sun"></i></button>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for msg in messages %}
+        <div class="flash-msg">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ===== UPLOAD PAGE ===== -->
+<div class="upload-page">
+
+  <!-- Left Info -->
+  <div class="upload-info-left">
+    <span class="hero-tag">
+      <i class="fa-solid fa-cloud-arrow-up"></i> Resume Upload
+    </span>
+    <h1>Upload Your <span class="gradient-text">Resume</span></h1>
+    <p>Drop your latest PDF resume below. Our AI will analyze every detail — skills, experience, projects, and education — then generate a personalized interview just for you.</p>
+    <div class="upload-features-list">
+      <div class="upload-feature-item">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        Skills & Technology Detection
+      </div>
+      <div class="upload-feature-item">
+        <i class="fa-solid fa-briefcase"></i>
+        Experience & Projects Extraction
+      </div>
+      <div class="upload-feature-item">
+        <i class="fa-solid fa-brain"></i>
+        AI-Powered Question Generation
+      </div>
+      <div class="upload-feature-item">
+        <i class="fa-solid fa-chart-line"></i>
+        Detailed Performance Evaluation
+      </div>
+      <div class="upload-feature-item">
+        <i class="fa-solid fa-microphone"></i>
+        Voice-to-Text Answer Support
+      </div>
+      <div class="upload-feature-item">
+        <i class="fa-solid fa-file-pdf"></i>
+        Downloadable PDF Report
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Upload Form -->
+  <div class="upload-right-panel">
+    <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+      <input type="file" id="resume" name="resume" accept=".pdf" hidden>
+
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon" id="dropIcon">
+          <i class="fa-solid fa-cloud-arrow-up" id="dropIconInner"></i>
+        </div>
+        <h3 id="dropTitle">Drop Your Resume Here</h3>
+        <p id="dropSub">Drag &amp; drop your PDF or click to browse</p>
+
+        <div class="file-info" id="fileInfo">
+          <i class="fa-solid fa-file-pdf"></i>
+          <div>
+            <div class="file-info-name" id="fileInfoName">resume.pdf</div>
+            <div class="file-info-size" id="fileInfoSize">0 KB</div>
+          </div>
+          <i class="fa-solid fa-circle-check" style="margin-left:auto;color:var(--accent-green)"></i>
+        </div>
+
+        <div class="upload-progress" id="uploadProgress">
+          <div class="upload-progress-bar" id="progressFill"></div>
+        </div>
+
+        <label for="resume" class="upload-btn-label" id="browseLbl" onclick="event.stopPropagation()">
+          <i class="fa-solid fa-folder-open"></i> Browse Files
+        </label>
+      </div>
+
+      <button type="submit" class="submit-resume-btn" id="submitResumeBtn" disabled>
+        <i class="fa-solid fa-rocket"></i> Analyze Resume with AI
+      </button>
+    </form>
+
+    <div class="upload-hints">
+      <div class="upload-hint">
+        <i class="fa-solid fa-file-pdf"></i>
+        PDF format only
+      </div>
+      <div class="upload-hint">
+        <i class="fa-solid fa-shield-halved"></i>
+        Secure & private
+      </div>
+      <div class="upload-hint">
+        <i class="fa-solid fa-bolt"></i>
+        Instant AI analysis
+      </div>
+      <div class="upload-hint">
+        <i class="fa-regular fa-clock"></i>
+        Under 30 seconds
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROCESSING POPUP ===== -->
+<div class="processing-popup" id="processingPopup">
+  <div class="loader-box">
+    <div class="loader"></div>
+    <h2>AI Processing Resume...</h2>
+    <p>Please wait while we analyze your resume</p>
+    <div class="loading-list" style="text-align:left;margin-top:16px;">
+      <p style="color:var(--accent-green);font-size:13px;margin-bottom:6px;">
+        <i class="fa-solid fa-circle-check"></i> Reading Resume...
+      </p>
+      <p style="color:var(--accent-green);font-size:13px;margin-bottom:6px;">
+        <i class="fa-solid fa-circle-check"></i> Extracting Skills...
+      </p>
+      <p style="color:var(--accent-purple);font-size:13px;margin-bottom:6px;">
+        <i class="fa-solid fa-circle-notch fa-spin"></i> Generating Questions...
+      </p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom">
+    <span>© 2026 InterviewAI | AI Resume-Based Interview Simulator</span>
+    <span style="color:var(--text-muted);">Powered by Groq AI</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

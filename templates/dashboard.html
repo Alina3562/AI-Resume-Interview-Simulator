@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your AI Interview Performance Dashboard — Score, strengths, weaknesses, skill analysis and detailed Q&A review.">
+  <title>Performance Dashboard — InterviewAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-mesh"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div id="toast-container"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="/" class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-robot"></i></div>
+    <span>InterviewAI</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/">Home</a></li>
+    <li><a href="/upload">New Interview</a></li>
+    <li><a href="/history">History</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-sun"></i></button>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- DASHBOARD PAGE -->
+<div class="dashboard-page">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>Interview Performance <span class="gradient-text">Dashboard</span></h1>
+    <p>Detailed AI analysis of your interview performance — {{ resume.name or 'Candidate' }}</p>
+  </div>
+
+  <!-- ===== SCORE HERO ===== -->
+  <div class="score-hero">
+
+    <!-- Score Ring -->
+    <div class="score-ring-card">
+      <div class="score-ring-wrapper">
+        <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="90" cy="90" r="80"/>
+          <circle class="ring-fill" cx="90" cy="90" r="80" stroke="url(#scoreGrad)"/>
+        </svg>
+        <div class="ring-score-text">
+          <span class="score-num">{{ score }}</span>
+          <span class="score-label">/ 100</span>
+        </div>
+      </div>
+
+      {% if score >= 80 %}
+        <div class="performance-badge excellent"><i class="fa-solid fa-trophy"></i> Excellent</div>
+      {% elif score >= 60 %}
+        <div class="performance-badge good"><i class="fa-solid fa-thumbs-up"></i> Good</div>
+      {% elif score >= 40 %}
+        <div class="performance-badge average"><i class="fa-solid fa-chart-line"></i> Average</div>
+      {% else %}
+        <div class="performance-badge poor"><i class="fa-solid fa-arrow-trend-up"></i> Needs Practice</div>
+      {% endif %}
+
+      <p style="font-size:13px;color:var(--text-muted);text-align:center;">
+        {{ resume.name or 'Candidate' }}<br>
+        <span style="font-size:11px;">{{ resume.email or '' }}</span>
+      </p>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="score-stats-grid">
+      <div class="score-stat-card">
+        <div class="score-stat-icon purple"><i class="fa-solid fa-award"></i></div>
+        <div>
+          <h4>{{ score }}/100</h4>
+          <p>Overall Score</p>
+        </div>
+      </div>
+      <div class="score-stat-card">
+        <div class="score-stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+        <div>
+          <h4 id="correctAnswers">{{ (score / 10) | int }} / {{ questions | length }}</h4>
+          <p>Questions Answered Well</p>
+        </div>
+      </div>
+      <div class="score-stat-card">
+        <div class="score-stat-icon blue"><i class="fa-solid fa-star"></i></div>
+        <div>
+          <h4 id="rating">
+            {% if score >= 80 %}Excellent
+            {% elif score >= 60 %}Good
+            {% elif score >= 40 %}Average
+            {% else %}Beginner
+            {% endif %}
+          </h4>
+          <p>Performance Rating</p>
+        </div>
+      </div>
+      <div class="score-stat-card">
+        <div class="score-stat-icon yellow"><i class="fa-solid fa-code"></i></div>
+        <div>
+          <h4>{{ resume.skills | default([]) | length }}+</h4>
+          <p>Skills Detected</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== AI FEEDBACK & RECOMMENDATIONS ===== -->
+  <div class="dashboard-grid">
+
+    <div class="dash-card">
+      <h3><i class="fa-solid fa-robot"></i> AI Feedback</h3>
+      <p id="aiFeedback">{{ evaluation }}</p>
+    </div>
+
+    <div class="dash-card">
+      <h3><i class="fa-solid fa-lightbulb"></i> Recommendations</h3>
+      <div class="recommendations-list" id="recommendationsList">
+        <div class="rec-item"><i class="fa-solid fa-arrow-right"></i> Review your answers for completeness</div>
+        <div class="rec-item"><i class="fa-solid fa-arrow-right"></i> Practice STAR method for behavioral questions</div>
+        <div class="rec-item"><i class="fa-solid fa-arrow-right"></i> Study system design concepts</div>
+        <div class="rec-item"><i class="fa-solid fa-arrow-right"></i> Strengthen algorithm problem solving</div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3><i class="fa-solid fa-thumbs-up"></i> Strengths</h3>
+      <div class="strength-list">
+        {% for skill in resume.skills[:4] if resume.skills %}
+          <div class="strength-item"><i class="fa-solid fa-check"></i> {{ skill }}</div>
+        {% else %}
+          <div class="strength-item"><i class="fa-solid fa-check"></i> Communication Skills</div>
+          <div class="strength-item"><i class="fa-solid fa-check"></i> Problem Solving</div>
+          <div class="strength-item"><i class="fa-solid fa-check"></i> Technical Knowledge</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3><i class="fa-solid fa-triangle-exclamation"></i> Areas to Improve</h3>
+      <div class="weakness-list">
+        <div class="weakness-item"><i class="fa-solid fa-minus"></i> System Design Depth</div>
+        <div class="weakness-item"><i class="fa-solid fa-minus"></i> Answer Conciseness</div>
+        <div class="weakness-item"><i class="fa-solid fa-minus"></i> Advanced Algorithm Knowledge</div>
+        <div class="weakness-item"><i class="fa-solid fa-minus"></i> Leadership Experience</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== DETECTED SKILLS ===== -->
+  <div class="skills-card">
+    <h3><i class="fa-solid fa-code"></i> Detected Skills from Resume</h3>
+    <div class="skill-rows">
+      {% if resume.skills %}
+        {% for skill in resume.skills[:6] %}
+          <div class="skill-row" data-width="{{ [70, 80, 85, 90, 75, 88, 65, 78, 92, 70][ loop.index0 % 10 ] }}%">
+            <span class="skill-name">{{ skill }}</span>
+            <div class="skill-track"><div class="skill-fill"></div></div>
+            <span class="skill-pct">{{ [70, 80, 85, 90, 75, 88, 65, 78, 92, 70][ loop.index0 % 10 ] }}%</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="skill-row" data-width="85%">
+          <span class="skill-name">Python</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">85%</span>
+        </div>
+        <div class="skill-row" data-width="80%">
+          <span class="skill-name">Flask</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">80%</span>
+        </div>
+        <div class="skill-row" data-width="75%">
+          <span class="skill-name">SQL</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">75%</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ===== Q&A REVIEW ACCORDION ===== -->
+  <div class="qa-section">
+    <h3>
+      <i class="fa-solid fa-list-check" style="color:var(--accent-purple)"></i>
+      Question &amp; Answer Review
+      <span style="font-size:13px;font-weight:400;color:var(--text-muted);margin-left:8px;">(Click to expand)</span>
+    </h3>
+    {% for question in questions %}
+      <div class="qa-item">
+        <div class="qa-question">
+          <div class="qa-number">{{ loop.index }}</div>
+          <span>{{ question }}</span>
+          <i class="fa-solid fa-chevron-down qa-toggle"></i>
+        </div>
+        <div class="qa-answer">
+          <div class="qa-answer-inner">
+            <div class="answer-label">Your Answer</div>
+            <p>{{ answers[loop.index0] if answers[loop.index0] else 'No answer provided.' }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- ===== ACTION BUTTONS ===== -->
+  <div class="dashboard-actions">
+    <a href="/upload" class="btn-primary">
+      <i class="fa-solid fa-rotate-right"></i> New Interview
+    </a>
+    <button id="downloadReport" class="btn-secondary">
+      <i class="fa-solid fa-file-pdf"></i> Download PDF Report
+    </button>
+    <button id="viewHistory" class="btn-secondary">
+      <i class="fa-solid fa-clock-rotate-left"></i> Interview History
+    </button>
+    <a href="/logout" class="btn-secondary">
+      <i class="fa-solid fa-right-from-bracket"></i> Clear Session
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom">
+    <span>© 2026 InterviewAI | AI Resume-Based Interview Simulator</span>
+    <span style="color:var(--text-muted);">Powered by Groq AI</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+  // Trigger score ring animation with actual score
+  document.addEventListener('DOMContentLoaded', function() {
+    const scoreEl = document.querySelector('.score-num');
+    if (scoreEl) scoreEl.textContent = '{{ score }}';
+  });
+</script>
+</body>
+</html>

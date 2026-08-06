@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Interview Session — Answer personalized questions based on your resume with voice input and real-time autosave.">
+  <title>AI Interview — InterviewAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+<div class="bg-mesh"></div>
+<div id="toast-container"></div>
+
+<!-- NAVBAR with Timer -->
+<nav class="navbar">
+  <a href="/" class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-robot"></i></div>
+    <span>InterviewAI</span>
+  </a>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="timer-box" id="timerBox">
+      <i class="fa-solid fa-clock"></i>
+      <span id="timer">20:00</span>
+    </div>
+    <button class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-sun"></i></button>
+  </div>
+</nav>
+
+<!-- INTERVIEW PAGE LAYOUT -->
+<div class="interview-page">
+
+  <!-- ===== SIDEBAR ===== -->
+  <div class="interview-sidebar">
+
+    <!-- Candidate Card -->
+    <div class="sidebar-card candidate-card">
+      <div class="candidate-avatar"><i class="fa-solid fa-user"></i></div>
+      <h3 id="candidateName">{{ candidate.name or 'Candidate' }}</h3>
+      <p id="candidateRole">{{ candidate.email or 'Interview Session' }}</p>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="sidebar-card">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span><span id="currentQuestion">1</span> / {{ questions|length }}</span>
+      </div>
+      <div class="interview-progress-bar">
+        <div class="interview-progress-fill" id="questionProgress" style="width:10%"></div>
+      </div>
+    </div>
+
+    <!-- Question Navigator -->
+    <div class="sidebar-card">
+      <p style="font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">Navigator</p>
+      <div class="q-navigator-grid" id="qNavigatorGrid"></div>
+      <div style="display:flex;gap:12px;margin-top:10px;font-size:11px;color:var(--text-muted);">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--gradient-primary);border-radius:2px;margin-right:4px;"></span>Current</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:rgba(16,185,129,0.3);border-radius:2px;margin-right:4px;"></span>Answered</span>
+      </div>
+    </div>
+
+    <!-- Interview Tips -->
+    <div class="sidebar-card">
+      <p style="font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">
+        <i class="fa-solid fa-lightbulb" style="color:var(--accent-yellow);margin-right:6px;"></i>Tips
+      </p>
+      <div class="tips-list">
+        <div class="tip-item"><i class="fa-solid fa-circle"></i> Read each question carefully</div>
+        <div class="tip-item"><i class="fa-solid fa-circle"></i> Use the mic for voice answers</div>
+        <div class="tip-item"><i class="fa-solid fa-circle"></i> Aim for 50–150 words per answer</div>
+        <div class="tip-item"><i class="fa-solid fa-circle"></i> Use STAR method for behavioral Qs</div>
+        <div class="tip-item"><i class="fa-solid fa-circle"></i> You can revisit any question</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== MAIN AREA ===== -->
+  <div class="interview-main">
+
+    <!-- Question Card -->
+    <div class="question-card">
+      <div class="question-header">
+        <span class="question-badge" id="questionBadge">Question 1 of {{ questions|length }}</span>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="difficulty-badge medium" id="difficultyBadge">Medium</span>
+        </div>
+      </div>
+
+      <p class="question-category" id="questionCategory">Technical</p>
+      <h2 class="question-text" id="questionText">Loading Interview Question...</h2>
+
+      <!-- Answer Area -->
+      <div class="answer-wrapper">
+        <textarea
+          id="answerBox"
+          class="answer-textarea"
+          placeholder="Type your answer here, or click the mic button to use voice input...&#10;&#10;Tip: Use STAR method (Situation, Task, Action, Result) for behavioral questions."
+          rows="7"
+        ></textarea>
+        <button class="voice-btn" id="voiceBtn" title="Click to use voice input">
+          <i class="fa-solid fa-microphone"></i>
+        </button>
+      </div>
+
+      <!-- Answer Meta -->
+      <div class="answer-meta">
+        <span class="word-count" id="wordCount">0 words</span>
+        <div class="autosave-indicator" id="autosaveStatus">
+          <i class="fa-solid fa-cloud"></i> Auto-save on
+        </div>
+      </div>
+
+      <!-- Confidence Selector -->
+      <div class="confidence-row">
+        <span class="confidence-label">Confidence:</span>
+        <div class="confidence-options">
+          <button class="confidence-opt" data-level="low">Low</button>
+          <button class="confidence-opt" data-level="medium">Medium</button>
+          <button class="confidence-opt" data-level="high">High</button>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="question-nav-buttons">
+        <button class="btn-nav" id="previousBtn" disabled>
+          <i class="fa-solid fa-arrow-left"></i> Previous
+        </button>
+        <button class="btn-nav next" id="nextBtn">
+          Next <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Bar -->
+    <div class="interview-summary">
+      <div class="summary-stat">
+        <h4 id="remainingQuestions">{{ questions|length - 1 }}</h4>
+        <p>Remaining</p>
+      </div>
+      <div class="summary-stat">
+        <h4 id="answeredQuestions">0</h4>
+        <p>Answered</p>
+      </div>
+      <div class="summary-stat">
+        <h4>{{ questions|length }}</h4>
+        <p>Total Questions</p>
+      </div>
+    </div>
+
+    <!-- Submit Card -->
+    <div class="submit-interview-card">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;text-align:center;">
+        <i class="fa-solid fa-circle-info" style="margin-right:6px;"></i>
+        When you're ready, submit to receive your AI performance analysis.
+      </p>
+      <button class="btn-submit-interview" id="submitInterview">
+        <i class="fa-solid fa-paper-plane"></i> Submit Interview
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const questions = {{ questions | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
